@@ -297,7 +297,42 @@ class Inspiro_Starter_Sites_Importer_Setup {
 		];
 	}
 
-	public function import_files() {
+	/**
+	 * Demos for the active theme, merged with demos other plugins add.
+	 *
+	 * This plugin's demos come first, so their place in the list doesn't
+	 * depend on the order of filter callbacks. Demos with an import_id that's
+	 * already in the list are left out.
+	 *
+	 * @param array $import_files Demos added by other callbacks.
+	 * @return array
+	 */
+	public function import_files( $import_files = array() ) {
+		$files = $this->get_import_files();
+		$ids   = array_filter( wp_list_pluck( $files, 'import_id' ) );
+
+		foreach ( (array) $import_files as $import_file ) {
+			if ( ! is_array( $import_file ) ) {
+				continue;
+			}
+			if ( ! empty( $import_file['import_id'] ) && in_array( $import_file['import_id'], $ids, true ) ) {
+				continue;
+			}
+			$files[] = $import_file;
+			if ( ! empty( $import_file['import_id'] ) ) {
+				$ids[] = $import_file['import_id'];
+			}
+		}
+
+		return $files;
+	}
+
+	/**
+	 * This plugin's demos for the active theme.
+	 *
+	 * @return array
+	 */
+	private function get_import_files() {
 
 		$demos_preview_url = INSPIRO_STARTER_SITES_URL .'assets/images/preview-demos/';
 
@@ -702,7 +737,23 @@ class Inspiro_Starter_Sites_Importer_Setup {
 		] );
 	}
 
-	public function premium_demos() {
+	/**
+	 * Premium demo sections for the active theme, merged with sections other
+	 * plugins add. A section another callback added under the same key wins.
+	 *
+	 * @param array $premium_demos Sections added by other callbacks.
+	 * @return array
+	 */
+	public function premium_demos( $premium_demos = array() ) {
+		return array_merge( $this->get_premium_demos(), (array) $premium_demos );
+	}
+
+	/**
+	 * This plugin's premium demo sections for the active theme.
+	 *
+	 * @return array
+	 */
+	private function get_premium_demos() {
 
 		// Foodica (free) shows the Foodica PRO demos instead of Inspiro's.
 		if ( \Inspiro\Starter_Sites\Helpers::is_foodica_lite() ) {
