@@ -210,6 +210,27 @@ class WidgetImporter {
 							$widget_message_type = 'warning';
 							$widget_message      = __( 'Widget already exists', 'inspiro-starter-sites' ); // Explain why widget not imported.
 
+							// The identical widget already in place counts as the demo's: keep it
+							// when the after-import step clears widgets the demo did not bring, and
+							// move it to the end so the area keeps the demo's order.
+							$existing_id     = "$id_base-$check_id";
+							$sidebar_widgets = array_values( array_diff( $sidebar_widgets, array( $existing_id ) ) );
+							$sidebar_widgets[] = $existing_id;
+							$sidebars_widgets[ $use_sidebar_id ] = $sidebar_widgets;
+							update_option( 'sidebars_widgets', $sidebars_widgets );
+							Helpers::do_action(
+								'inspiro_starter_sites/widget_importer_after_single_widget_import',
+								array(
+									'sidebar'       => $use_sidebar_id,
+									'sidebar_old'   => $sidebar_id,
+									'widget'        => $widget,
+									'widget_type'   => $id_base,
+									'widget_id'     => "$id_base-$check_id",
+									'widget_id_old' => $widget_instance_id,
+									'existing'      => true,
+								)
+							);
+
 							break;
 						}
 					}

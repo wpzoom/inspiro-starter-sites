@@ -3,9 +3,9 @@ Contributors: 		WPZOOM
 Donate link:		http://paypal.me/wpzm/10usd
 Author URI:			https://www.wpzoom.com/  
 Requires at least: 	6.5
-Tested up to: 		7.1
+Tested up to: 		7.2
 Requires PHP: 		7.4  
-Stable tag: 		1.7.0
+Stable tag: 		1.8.0
 License: 			GPLv2 or later  
 License URI: 		https://www.gnu.org/licenses/gpl-2.0.html
 Tags: 				starter sites, templates, demo importer, elementor, gutenberg
@@ -145,6 +145,15 @@ Yes, all templates can be customized using either Gutenberg or Elementor, depend
 4. Demo Imported message
 
 == Changelog ==
+
+= 1.8.0 =
+* New: Academica support. With the free Academica theme active, Import Demo lists the "College (Academica Lite)" demo: pages, news posts, menus, footer widgets and the contact form, set up like the Academica demo
+* New: the Academica PRO demos are shown below it, marked PRO, with a View Demo button
+* New: Academica 3.0 shows the importer under its own Academica menu
+* Improved: the plugin step ticks WPZOOM Forms, AI Connect and Social Icons for the Academica demo; you can untick them
+* Improved: the last import step: a cleaner "Make it yours with AI" box and smaller, centred "Customize Theme" and "View Site" buttons
+* Fixed: widgets that were already on the site, identical to the demo's, were moved to Inactive Widgets after an import. They now stay, in the demo's order
+* Fixed: menu links to a section of a page (for example About > Our mission) pointed to the homepage after an import
 
 = 1.7.0 =
 * New: Foodica support. With the free Foodica theme active, Import Demo lists the "Food Blog (Foodica Lite)" demo: posts, pages, recipes, menus, widgets and the contact form, set up like the Foodica Lite demo

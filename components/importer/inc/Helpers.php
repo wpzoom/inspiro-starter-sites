@@ -648,6 +648,29 @@ class Helpers {
 	}
 
 	/**
+	 * Whether the active theme is the free Academica theme.
+	 *
+	 * Academica PRO lives in its own folder (academica_pro_3), so the folder
+	 * and name together identify the free theme.
+	 *
+	 * @return bool
+	 */
+	public static function is_academica_lite() {
+		$template = get_template();
+		return 'academica' === $template && 'Academica' === trim( (string) wp_get_theme( $template )->get( 'Name' ) );
+	}
+
+	/**
+	 * Whether the active theme is a free WPZOOM theme (other than Inspiro) that
+	 * has its own demo in this plugin: Foodica or Academica.
+	 *
+	 * @return bool
+	 */
+	public static function is_wpzoom_lite_theme() {
+		return self::is_foodica_lite() || self::is_academica_lite();
+	}
+
+	/**
 	 * Get the plugin page setup data.
 	 *
 	 * @return array

@@ -66,6 +66,12 @@ class Inspiro_Starter_Sites_Importer_Setup {
 			add_filter( 'inspiro_starter_sites/ai_enabled', '__return_false' );
 		}
 
+		// Academica (free): same as Foodica, with its own school demo.
+		if ( \Inspiro\Starter_Sites\Helpers::is_academica_lite() ) {
+			add_filter( 'inspiro_starter_sites/plugin_page_setup', array( $this, 'foodica_menu' ) );
+			add_filter( 'inspiro_starter_sites/ai_enabled', '__return_false' );
+		}
+
 	}
 
 	public function allow_svg_during_import( $mimes ) {
@@ -123,6 +129,29 @@ class Inspiro_Starter_Sites_Importer_Setup {
 				'required'    => false,
 				'preselected' => true,
 			];
+		}
+
+		// Academica's demo needs no plugins: no Instagram feed, and its Contact page has
+		// no form. WPZOOM Forms is ticked (not required) for a contact form, and
+		// Social Icons is ticked for more icon styles than the core Social Icons block.
+		if ( \Inspiro\Starter_Sites\Helpers::is_academica_lite() ) {
+			$theme_plugins = array_values( array_filter( $theme_plugins, function ( $plugin ) {
+				return 'instagram-widget-by-wpzoom' !== $plugin['slug'];
+			} ) );
+			$theme_plugins[] = [
+				'name'        => 'WPZOOM Social Icons',
+				'slug'        => 'social-icons-widget-by-wpzoom',
+				'desc'        => __( 'Add social media icons anywhere with a block or widget: 400+ icons, custom colours and sizes, and share buttons for your posts.', 'inspiro-starter-sites' ),
+				'required'    => false,
+				'preselected' => true,
+			];
+			foreach ( $theme_plugins as &$plugin ) {
+				if ( 'wpzoom-forms' === $plugin['slug'] ) {
+					$plugin['required']    = false;
+					$plugin['preselected'] = true;
+				}
+			}
+			unset( $plugin );
 		}
 
 		// Check if user is on the theme recommended plugins step and a demo was selected.
@@ -250,6 +279,7 @@ class Inspiro_Starter_Sites_Importer_Setup {
 			'inspiro-lite-education'             => [ 'elementor', 'wpzoom-elementor-addons', 'wpzoom-forms', 'social-icons-widget-by-wpzoom' ],
 			'inspiro-lite-advisory'		   	 	 => [ 'icon-block' ],
 			'foodica-lite'                       => [ 'recipe-card-blocks-by-wpzoom', 'social-icons-widget-by-wpzoom' ],
+			'academica-lite'                     => [],
 		];
 	}
 
@@ -259,6 +289,10 @@ class Inspiro_Starter_Sites_Importer_Setup {
 
 		if ( \Inspiro\Starter_Sites\Helpers::is_foodica_lite() ) {
 			return $this->foodica_import_files( $demos_preview_url );
+		}
+
+		if ( \Inspiro\Starter_Sites\Helpers::is_academica_lite() ) {
+			return $this->academica_import_files( $demos_preview_url );
 		}
 
 		return [
@@ -661,6 +695,11 @@ class Inspiro_Starter_Sites_Importer_Setup {
 			return array( 'inspiro-premium' => $this->foodica_pro_demos() );
 		}
 
+		// Academica (free) shows the Academica PRO demos instead of Inspiro's.
+		if ( \Inspiro\Starter_Sites\Helpers::is_academica_lite() ) {
+			return array( 'inspiro-premium' => $this->academica_pro_demos() );
+		}
+
 		// Pull the list from the remote endpoint so new premium demos appear
 		// automatically, without requiring a plugin update. Falls back to the
 		// bundled list when the remote list can't be fetched.
@@ -1013,6 +1052,11 @@ class Inspiro_Starter_Sites_Importer_Setup {
 
 		if ( isset( $selected_import['import_id'] ) && 'foodica-lite' === $selected_import['import_id'] ) {
 			self::foodica_after_import( $selected_import );
+			return;
+		}
+
+		if ( isset( $selected_import['import_id'] ) && 'academica-lite' === $selected_import['import_id'] ) {
+			self::academica_after_import( $selected_import );
 			return;
 		}
 
@@ -1609,6 +1653,49 @@ class Inspiro_Starter_Sites_Importer_Setup {
 	}
 
 	/**
+	 * Academica PRO demos, listed as an upsell below the free Academica demo.
+	 *
+	 * @return array
+	 */
+	public function academica_pro_demos() {
+		$thumbs = 'https://wpzoom.s3.us-east-1.amazonaws.com/elementor/templates/assets/thumbs/';
+
+		return array(
+			'name'          => 'Academica PRO',
+			'title'         => __( 'Academica PRO Demos', 'inspiro-starter-sites' ),
+			'desc'          => __( 'More school website designs, available in Academica PRO, with a one-click demo importer, Elementor support and more theme options.', 'inspiro-starter-sites' ),
+			'purchase'      => 'https://www.wpzoom.com/themes/academica/',
+			'utm_medium'    => 'academica-lite',
+			'badge'         => __( 'PRO', 'inspiro-starter-sites' ),
+			'unlock_label'  => __( 'Get Academica PRO', 'inspiro-starter-sites' ),
+			'preview_label' => __( 'View Demo', 'inspiro-starter-sites' ),
+			'demos'         => array(
+				array(
+					'import_file_name'         => 'Blocks',
+					'desc'                     => __( 'Block-based school website with Academics, About and Contact pages built from ready-made patterns.', 'inspiro-starter-sites' ),
+					'import_preview_image_url' => $thumbs . 'academica-pro-blocks/home-thumb.png',
+					'preview_url'              => 'https://demo.wpzoom.com/academica-pro-blocks/',
+					'types'                    => array( 'blocks' ),
+				),
+				array(
+					'import_file_name'         => 'Elementor',
+					'desc'                     => __( 'Homepage, About and Blog pages designed with Elementor, easy to edit visually.', 'inspiro-starter-sites' ),
+					'import_preview_image_url' => $thumbs . 'academica/home-thumb.png',
+					'preview_url'              => 'https://demo.wpzoom.com/academica-pro-elementor/',
+					'types'                    => array( 'elementor' ),
+				),
+				array(
+					'import_file_name'         => 'Classic',
+					'desc'                     => __( 'Classic widget-based layout with a featured slider, two homepage versions and a blog.', 'inspiro-starter-sites' ),
+					'import_preview_image_url' => $thumbs . 'academica/default-thumb.png',
+					'preview_url'              => 'https://demo.wpzoom.com/academica-pro-3/',
+					'types'                    => array( 'blocks' ),
+				),
+			),
+		);
+	}
+
+	/**
 	 * Settings after a Foodica (free) demo import: menus, homepage, slider, links, forms, widgets.
 	 *
 	 * @param array $selected_import The imported demo.
@@ -1625,12 +1712,17 @@ class Inspiro_Starter_Sites_Importer_Setup {
 		if ( $locations ) {
 			set_theme_mod( 'nav_menu_locations', array_merge( (array) get_theme_mod( 'nav_menu_locations', array() ), $locations ) );
 
-			// The "Home" custom links point at the demo site.
+			// Custom links point at the demo site ("Home", and section links such as
+			// /about/#mission): keep the path and anchor, swap the demo address for this site's.
+			$demo_url = trailingslashit( (string) ( $selected_import['preview_url'] ?? '' ) );
 			foreach ( array_unique( $locations ) as $menu_id ) {
 				foreach ( (array) wp_get_nav_menu_items( $menu_id ) as $item ) {
-					if ( 'custom' === $item->type && 0 === strpos( (string) $item->url, 'https://demo.wpzoom.com/' ) ) {
-						update_post_meta( $item->ID, '_menu_item_url', esc_url_raw( home_url( '/' ) ) );
+					$url = (string) $item->url;
+					if ( 'custom' !== $item->type || 0 !== strpos( $url, 'https://demo.wpzoom.com/' ) ) {
+						continue;
 					}
+					$path = '/' !== $demo_url && 0 === strpos( $url, $demo_url ) ? substr( $url, strlen( $demo_url ) ) : '';
+					update_post_meta( $item->ID, '_menu_item_url', esc_url_raw( home_url( '/' . $path ) ) );
 				}
 			}
 		}
@@ -1675,6 +1767,98 @@ class Inspiro_Starter_Sites_Importer_Setup {
 				set_theme_mod( 'custom_css_post_id', $css_posts[0]->ID );
 			}
 		}
+	}
+
+	/**
+	 * Academica (free) demos.
+	 *
+	 * @param string $demos_preview_url URL of the bundled preview images.
+	 * @return array
+	 */
+	public function academica_import_files( $demos_preview_url ) {
+		return [
+			[
+				'import_id'                => 'academica-lite',
+				'import_file_name'         => 'College (Academica Lite)',
+				'import_file_url'          => 'https://www.wpzoom.com/downloads/xml/academica-lite.xml',
+				'import_widget_file_url'   => 'https://www.wpzoom.com/downloads/xml/academica-lite.wie',
+				'import_preview_image_url' => $demos_preview_url . 'academica-lite.png',
+				'preview_url'              => 'https://demo.wpzoom.com/academica/',
+				'categories'               => [ 'education', 'business' ],
+			],
+		];
+	}
+
+	/**
+	 * Settings after an Academica (free) demo import: menus, homepage, links, widgets.
+	 *
+	 * @param array $selected_import The imported demo.
+	 */
+	public static function academica_after_import( $selected_import ) {
+		// Menus to theme locations, by the demo's menu names.
+		$locations = array();
+		foreach ( array( 'primary' => 'Main Menu', 'footer-links' => 'Quick Links', 'footer' => 'Footer Menu', 'social' => 'Social Links' ) as $location => $menu_name ) {
+			$menu = get_term_by( 'name', $menu_name, 'nav_menu' );
+			if ( $menu ) {
+				$locations[ $location ] = $menu->term_id;
+			}
+		}
+		if ( $locations ) {
+			set_theme_mod( 'nav_menu_locations', array_merge( (array) get_theme_mod( 'nav_menu_locations', array() ), $locations ) );
+
+			// Custom links point at the demo site ("Home", and section links such as
+			// /about/#mission): keep the path and anchor, swap the demo address for this site's.
+			$demo_url = trailingslashit( (string) ( $selected_import['preview_url'] ?? '' ) );
+			foreach ( array_unique( $locations ) as $menu_id ) {
+				foreach ( (array) wp_get_nav_menu_items( $menu_id ) as $item ) {
+					$url = (string) $item->url;
+					if ( 'custom' !== $item->type || 0 !== strpos( $url, 'https://demo.wpzoom.com/' ) ) {
+						continue;
+					}
+					$path = '/' !== $demo_url && 0 === strpos( $url, $demo_url ) ? substr( $url, strlen( $demo_url ) ) : '';
+					update_post_meta( $item->ID, '_menu_item_url', esc_url_raw( home_url( '/' . $path ) ) );
+				}
+			}
+		}
+
+		// Static homepage (built from the theme's patterns) and the News page for posts.
+		$home = get_page_by_path( 'home' );
+		$news = get_page_by_path( 'news' );
+		if ( $home ) {
+			update_option( 'show_on_front', 'page' );
+			update_option( 'page_on_front', $home->ID );
+		}
+		if ( $news ) {
+			update_option( 'page_for_posts', $news->ID );
+		}
+
+		self::localize_demo_links( $selected_import );
+
+		// The Contact page embeds the WPZOOM Forms contact form (formId = demo post ID).
+		self::remap_form_blocks( array( 60 => 'contact-form' ) );
+
+		// Pattern images (e.g. the hero photo) are files in the theme: load them from
+		// this site's copy of Academica, not from the demo site.
+		global $wpdb;
+		$demo_theme  = trailingslashit( $selected_import['preview_url'] ) . 'wp-content/themes/academica/';
+		$local_theme = trailingslashit( get_template_directory_uri() );
+		$ids         = $wpdb->get_col( "SELECT ID FROM {$wpdb->posts} WHERE post_type IN ( 'page', 'post', 'wp_block' ) AND post_status = 'publish'" );
+		foreach ( $ids as $id ) {
+			$content = get_post_field( 'post_content', $id, 'raw' );
+			$new     = str_replace( $demo_theme, $local_theme, $content );
+			if ( $new !== $content ) {
+				$wpdb->update( $wpdb->posts, array( 'post_content' => $new ), array( 'ID' => $id ) );
+				clean_post_cache( $id );
+			}
+		}
+
+		// A fresh install puts WordPress's (and the theme's) default widgets in the sidebars
+		// and the four footer columns; keep only the demo's.
+		foreach ( array( 'sidebar-1', 'sidebar-2', 'footer-brand', 'footer-2', 'sidebar-3', 'footer-4' ) as $sidebar_id ) {
+			self::keep_imported_widgets_only( $sidebar_id );
+		}
+		// The demo uses the footer widget columns, not the older footer layout.
+		remove_theme_mod( 'academica_footer_fallback' );
 	}
 
 	/**

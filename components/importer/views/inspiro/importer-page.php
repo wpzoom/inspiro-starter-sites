@@ -184,6 +184,10 @@ $platform_labels = array(
 		<a href="#inspiro-starter-sites-premium" class="inspiro-starter-sites-premium-link">
 			<?php esc_html_e( 'View Foodica PRO Demos &darr;', 'inspiro-starter-sites' ); ?>
 		</a>
+		<?php elseif ( Helpers::is_academica_lite() ) : ?>
+		<a href="#inspiro-starter-sites-premium" class="inspiro-starter-sites-premium-link">
+			<?php esc_html_e( 'View Academica PRO Demos &darr;', 'inspiro-starter-sites' ); ?>
+		</a>
 		<?php else : ?>
 		<a href="<?php echo esc_url( 'https://www.wpzoom.com/themes/inspiro/starter-sites/?utm_source=wpadmin&utm_medium=demos-starter-sites&utm_campaign=starter-sites-inspiro' ); ?>" target="_blank" rel="noopener" class="inspiro-starter-sites-premium-link">
 			<?php esc_html_e( 'View Premium Starter Sites &rarr;', 'inspiro-starter-sites' ); ?>

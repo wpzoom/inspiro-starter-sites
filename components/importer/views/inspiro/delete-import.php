@@ -18,8 +18,8 @@ $is_theme_active = false;
 $is_theme_recommended = true;
 $theme_slug = 'inspiro';
 
-// Foodica (free) has its own demo here, so it counts as a supported theme.
-if ( get_template() === $theme_slug || Helpers::is_foodica_lite() ) {
+// Foodica and Academica (free) have their own demos here, so they count as supported themes.
+if ( get_template() === $theme_slug || Helpers::is_wpzoom_lite_theme() ) {
 	$is_theme_active = true;
 }
 

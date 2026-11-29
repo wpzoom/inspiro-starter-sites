@@ -215,8 +215,8 @@ class InspiroStarterSitesImporter {
 			$inspiro_view = 'inspiro';
 		}
 
-		// Foodica (free) uses the same screens, with its own demo list.
-		if ( Helpers::is_foodica_lite() ) {
+		// Foodica and Academica (free) use the same screens, with their own demo lists.
+		if ( Helpers::is_wpzoom_lite_theme() ) {
 			$inspiro_view = 'inspiro';
 		}
 		
@@ -1382,12 +1382,12 @@ class InspiroStarterSitesImporter {
 			[
 				[
 					'label'  => __( 'Customize Theme' , 'inspiro-starter-sites' ),
-					'class'  => 'button button-primary button-hero',
+					'class'  => 'button button-secondary button-hero',
 					'href'   => admin_url( 'customize.php' ),
 					'target' => '_blank',
 				],
 				[
-					'label'  => __( 'View Site' , 'inspiro-starter-sites' ),
+					'label'  => __( 'View Site →' , 'inspiro-starter-sites' ),
 					'class'  => 'button button-primary button-hero',
 					'href'   => get_home_url(),
 					'target' => '_blank',

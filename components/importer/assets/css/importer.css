@@ -2144,32 +2144,66 @@ body.iss-feedback-open {
 }
 
 .inspiro-starter-sites-ai-next {
-  max-width: 560px;
-  margin: 30px auto 0;
-  padding: 24px 28px;
+  --iss-accent: var(--wp-admin-theme-color, #3858e9);
+  max-width: 620px;
+  margin: 10px auto 40px;
+  padding: 32px 40px;
   text-align: center;
-  background-color: #F4F8FF;
-  border: 1px solid #C9DDFB;
-  border-radius: 8px;
+  background-color: color-mix(in srgb, var(--iss-accent) 6%, #fff);
 }
 
 .inspiro-starter-sites-ai-next[hidden] {
   display: none;
 }
 
+.inspiro-starter-sites-ai-next__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 14px;
+  background-color: #fff;
+  color: var(--iss-accent);
+}
+
 .inspiro-starter-sites-ai-next h3 {
   margin: 0 0 8px;
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 600;
+  color: #1d2327;
 }
 
 .inspiro-starter-sites-ai-next p {
-  margin: 0 0 18px;
+  max-width: 480px;
+  margin: 0 auto 22px;
   font-size: 14px;
   line-height: 1.6;
-  color: #555555;
+  color: #50575e;
 }
 
+.wp-core-ui .inspiro-starter-sites-ai-next .button {
+  min-height: 44px;
+  padding: 0 22px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 42px;
+}
+
+/* Last step: two normal-width buttons side by side (Customize outlined, View Site filled). */
+.wp-core-ui .inspiro-starter-sites-imported-footer {
+  gap: 12px;
+}
+
+.wp-core-ui .inspiro-starter-sites-imported-footer a.button.button-hero {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-width: 190px;
+  margin-right: 0;
+  text-align: center;
+}
 
 /* Short description under a premium demo's name (Foodica PRO demos). */
 .inspiro-starter-sites .wpz-onboard_content-main-step.step-choose-design .inspiro-starter-sites-demo-description {
