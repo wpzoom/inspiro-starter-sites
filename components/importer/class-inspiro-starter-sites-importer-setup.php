@@ -1797,7 +1797,8 @@ class Inspiro_Starter_Sites_Importer_Setup {
 	public static function academica_after_import( $selected_import ) {
 		// Menus to theme locations, by the demo's menu names.
 		$locations = array();
-		foreach ( array( 'primary' => 'Main Menu', 'footer-links' => 'Quick Links', 'footer' => 'Footer Menu', 'social' => 'Social Links' ) as $location => $menu_name ) {
+		// Academica 3.0+ has two menu locations; footer links and social icons are footer widgets.
+		foreach ( array( 'primary' => 'Main Menu', 'footer' => 'Footer Menu' ) as $location => $menu_name ) {
 			$menu = get_term_by( 'name', $menu_name, 'nav_menu' );
 			if ( $menu ) {
 				$locations[ $location ] = $menu->term_id;
