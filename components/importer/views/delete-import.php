@@ -59,6 +59,7 @@ if( isset( $plugin_import_page['parent_slug'] ) && 'themes.php' !== $plugin_impo
 			<div class="inspiro-starter-sites__content-container-content--main">
 				<?php if ( isset( $_GET['imported_demo'] ) ) : 
 						check_admin_referer( 'importer_step' );
+						$imported_index = Helpers::get_import_index( $this->import_files, sanitize_text_field( wp_unslash( $_GET['imported_demo'] ) ) );
 					?>
 					<div class="inspiro-starter-sites-delete-imported-content js-inspiro-starter-sites-delete-imported-content">
 						<div class="inspiro-starter-sites-delete-imported-content-header">
@@ -67,8 +68,8 @@ if( isset( $plugin_import_page['parent_slug'] ) && 'themes.php' !== $plugin_impo
 								<?php esc_html_e( 'Are you sure you want to delete the imported demo content? This action will permanently remove all imported pages and posts, including any edits made to them.', 'inspiro-starter-sites' ); ?>
 							</p>
 
-							<?php if ( ! empty( $this->import_files[ $_GET['imported_demo'] ]['import_notice'] ) ) : 
-									$import_notice = sanitize_text_field( wp_unslash( $this->import_files[ $_GET['imported_demo'] ] ) );
+							<?php if ( ! empty( $this->import_files[ $imported_index ]['import_notice'] ) ) : 
+									$import_notice = sanitize_text_field( wp_unslash( $this->import_files[ $imported_index ] ) );
 								?>
 								<div class="notice  notice-info">
 									<p><?php echo wp_kses_post( $import_notice['import_notice'] ); ?></p>

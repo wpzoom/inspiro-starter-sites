@@ -104,8 +104,8 @@ $render_import_action = function ( $index, $import_file ) use ( $imported_demo_i
 		$import_btn_label       = esc_html__( 'Imported', 'inspiro-starter-sites' );
 	}
 
-	$step_url        = wp_nonce_url( $this->get_plugin_settings_url( [ 'step' => 'import', 'import' => esc_attr( $index ) ] ), 'importer_step' );
-	$delete_step_url = wp_nonce_url( $this->get_plugin_settings_url( [ 'step' => 'delete_import', 'imported_demo' => esc_attr( $index ) ] ), 'importer_step' );
+	$step_url        = wp_nonce_url( $this->get_plugin_settings_url( [ 'step' => 'import', 'import' => esc_attr( Helpers::get_import_key( $index, $import_file ) ) ] ), 'importer_step' );
+	$delete_step_url = wp_nonce_url( $this->get_plugin_settings_url( [ 'step' => 'delete_import', 'imported_demo' => esc_attr( Helpers::get_import_key( $index, $import_file ) ) ] ), 'importer_step' );
 
 	ob_start();
 	?>
@@ -325,8 +325,8 @@ $platform_labels = array(
 								</p>
 
 							<?php
-								$step_url        =  wp_nonce_url( $this->get_plugin_settings_url( [ 'step' => 'import', 'import' => esc_attr( $index ) ] ), 'importer_step' );
-								$delete_step_url = wp_nonce_url( $this->get_plugin_settings_url( [ 'step' => 'delete_import', 'imported_demo' => esc_attr( $index ) ] ), 'importer_step' );
+								$step_url        =  wp_nonce_url( $this->get_plugin_settings_url( [ 'step' => 'import', 'import' => esc_attr( Helpers::get_import_key( $index, $import_file ) ) ] ), 'importer_step' );
+								$delete_step_url = wp_nonce_url( $this->get_plugin_settings_url( [ 'step' => 'delete_import', 'imported_demo' => esc_attr( Helpers::get_import_key( $index, $import_file ) ) ] ), 'importer_step' );
 							?>
 
 							<a href="<?php echo esc_url( $step_url ); ?>" class="button button-primary <?php echo esc_attr( $imported_btn_classname ); ?>"><?php echo esc_html( $import_btn_label ); ?></a>
