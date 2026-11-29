@@ -93,6 +93,39 @@ Templates built for Elementor or WooCommerce require these plugins to be install
 ### Can I customize the imported templates?
 Yes, all templates can be customized using either Gutenberg or Elementor, depending on the selected template.
 
+## For developers
+
+Themes and plugins can add their own demos.
+
+- `inspiro_starter_sites/import_files` (filter): the list of demos. Add yours to the array you're given and return it: the plugin's own callback keeps what other callbacks added, puts its own demos first and leaves out demos with an `import_id` that's already in the list. Give every demo a unique `import_id`: demos are picked by it (`?import=<import_id>` on the plugin step, `selected` in the import request), so a demo keeps working wherever it ends up in the list. A number is still read as the demo's position, for older links.
+- `inspiro_starter_sites/demo_plugins` (filter): the plugins each demo needs, `import_id` => list. A plugin is a slug from the plugin's own list, or an array with `slug`, `name` and `desc`, and optionally `source` (a zip URL, for a plugin that isn't on WordPress.org) and `required`. They show as required on the demo's plugin step.
+- `inspiro_starter_sites_premium_demos` (filter): the premium demo sections, keyed by section. The plugin's callback keeps the sections other callbacks added.
+- `inspiro_starter_sites/pre_download_import_files` (filter): the selected demo, just before its files are downloaded, for example to swap in other file URLs.
+
+```php
+add_filter( 'inspiro_starter_sites/import_files', function ( $demos ) {
+	$demos[] = array(
+		'import_id'        => 'my-plugin-college',
+		'import_file_name' => 'College',
+		'import_file_url'  => 'https://example.org/demos/college.xml',
+	);
+	return $demos;
+}, 20 );
+
+add_filter( 'inspiro_starter_sites/demo_plugins', function ( $plugins ) {
+	$plugins['my-plugin-college'] = array(
+		'wpzoom-forms',
+		array(
+			'slug'   => 'my-plugin',
+			'name'   => 'My Plugin',
+			'desc'   => 'Adds the courses this demo uses.',
+			'source' => 'https://example.org/my-plugin.zip',
+		),
+	);
+	return $plugins;
+} );
+```
+
 ## Changelog
 
 ### 1.1.0
