@@ -87,8 +87,8 @@ $imported_demo_id = get_option( 'inspiro_starter_sites_imported_demo_id', false 
 														<h5><?php echo esc_html( $import_file['import_file_name'] ); ?></h5>
 
 														<?php
-															$step_url        =  wp_nonce_url( $this->get_plugin_settings_url( [ 'step' => 'import', 'import' => esc_attr( $index ) ] ), 'importer_step' );
-															$delete_step_url = wp_nonce_url( $this->get_plugin_settings_url( [ 'step' => 'delete_import', 'imported_demo' => esc_attr( $index ) ] ), 'importer_step' );
+															$step_url        =  wp_nonce_url( $this->get_plugin_settings_url( [ 'step' => 'import', 'import' => esc_attr( Helpers::get_import_key( $index, $import_file ) ) ] ), 'importer_step' );
+															$delete_step_url = wp_nonce_url( $this->get_plugin_settings_url( [ 'step' => 'delete_import', 'imported_demo' => esc_attr( Helpers::get_import_key( $index, $import_file ) ) ] ), 'importer_step' );
 														?>
 
 														<a href="<?php echo esc_url( $step_url ); ?>" class="button button-primary <?php echo esc_attr( $imported_btn_classname ); ?>"><?php echo esc_html( $import_btn_label ); ?></a>

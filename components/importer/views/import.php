@@ -59,6 +59,7 @@ if( isset( $plugin_import_page['parent_slug'] ) && 'themes.php' !== $plugin_impo
         				<?php if ( isset( $_GET['import'] ) ) :
 
         					check_admin_referer( 'importer_step' );
+        					$import_index = Helpers::get_import_index( $this->import_files, sanitize_text_field( wp_unslash( $_GET['import'] ) ) );
 
         					?>
         					<div class="inspiro-starter-sites-install-plugins-content js-inspiro-starter-sites-install-plugins-content">
@@ -82,8 +83,8 @@ if( isset( $plugin_import_page['parent_slug'] ) && 'themes.php' !== $plugin_impo
         								<?php esc_html_e( 'To get the best experience with your selected starter site, the plugins marked with a lock icon are required. Other plugins are optional but recommended if you want to add extra features to your website.', 'inspiro-starter-sites' ); ?>
         							</p>
 
-        							<?php if ( ! empty( $this->import_files[ $_GET['import'] ]['import_notice'] ) ) :
-        									$import_notice = sanitize_text_field( wp_unslash( $this->import_files[ $_GET['import'] ] ) );
+        							<?php if ( ! empty( $this->import_files[ $import_index ]['import_notice'] ) ) :
+        									$import_notice = sanitize_text_field( wp_unslash( $this->import_files[ $import_index ] ) );
         								?>
         								<div class="notice  notice-info">
         									<p><?php echo wp_kses_post( $import_notice['import_notice'] ); ?></p>
@@ -94,8 +95,8 @@ if( isset( $plugin_import_page['parent_slug'] ) && 'themes.php' !== $plugin_impo
         								// Warn if a *different* demo was already imported and not deleted —
         								// importing on top combines content, menus and widgets from both.
         								$previously_imported_id = get_option( 'inspiro_starter_sites_imported_demo_id', false );
-        								$current_import_id       = isset( $this->import_files[ $_GET['import'] ]['import_id'] )
-        									? $this->import_files[ $_GET['import'] ]['import_id'] : '';
+        								$current_import_id       = isset( $this->import_files[ $import_index ]['import_id'] )
+        									? $this->import_files[ $import_index ]['import_id'] : '';
 
         								if ( $previously_imported_id && $previously_imported_id !== $current_import_id ) :
         									$previous_name  = $previously_imported_id;
@@ -108,7 +109,7 @@ if( isset( $plugin_import_page['parent_slug'] ) && 'themes.php' !== $plugin_impo
         										}
         									}
         									$previous_delete_url = ( null !== $previous_index )
-        										? wp_nonce_url( $this->get_plugin_settings_url( [ 'step' => 'delete_import', 'imported_demo' => esc_attr( $previous_index ) ] ), 'importer_step' )
+        										? wp_nonce_url( $this->get_plugin_settings_url( [ 'step' => 'delete_import', 'imported_demo' => esc_attr( Helpers::get_import_key( $previous_index, $this->import_files[ $previous_index ] ) ) ] ), 'importer_step' )
         										: '';
         								?>
         								<div class="notice notice-warning inspiro-starter-sites-previous-demo-notice">

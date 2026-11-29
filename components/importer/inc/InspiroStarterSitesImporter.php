@@ -388,11 +388,12 @@ class InspiroStarterSitesImporter {
 			// Delete default pages and posts
 			Helpers::delete_default_posts();
 
-			// Get selected file index or set it to 0.
-			$this->selected_index = empty( $_POST['selected'] ) ? 0 : absint( $_POST['selected'] );
+			// The selected demo, by its import_id (or its index, for old links); the first demo when none is given.
+			$selected             = isset( $_POST['selected'] ) ? sanitize_text_field( wp_unslash( $_POST['selected'] ) ) : '';
+			$this->selected_index = '' === $selected ? 0 : Helpers::get_import_index( $this->import_files, $selected );
 			check_ajax_referer( 'inspiro-starter-sites-ajax-verification', 'security' );
 
-			if ( ! empty( $this->import_files[ $this->selected_index ] ) ) { // Use predefined import files from wp filter: inspiro_starter_sites/import_files.
+			if ( null !== $this->selected_index && ! empty( $this->import_files[ $this->selected_index ] ) ) { // Use predefined import files from wp filter: inspiro_starter_sites/import_files.
 
 				// Download the import files (content, widgets and customizer files).
 				$this->selected_import_files = Helpers::download_import_files( $this->import_files[ $this->selected_index ] );

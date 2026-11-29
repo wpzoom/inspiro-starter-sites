@@ -26,9 +26,17 @@ class Helpers {
 	 */
 	public static function validate_import_file_info( $import_files ) {
 		$filtered_import_file_info = array();
+		$import_ids                = array();
 
 		foreach ( $import_files as $import_file ) {
 			if ( self::is_import_file_info_format_correct( $import_file ) ) {
+				// A demo is picked by its import_id, so keep only the first demo with each one.
+				if ( ! empty( $import_file['import_id'] ) ) {
+					if ( isset( $import_ids[ $import_file['import_id'] ] ) ) {
+						continue;
+					}
+					$import_ids[ $import_file['import_id'] ] = true;
+				}
 				$filtered_import_file_info[] = $import_file;
 			}
 		}
@@ -36,6 +44,48 @@ class Helpers {
 		return $filtered_import_file_info;
 	}
 
+
+	/**
+	 * Find a demo in the list of import files.
+	 *
+	 * Demos are picked by their import_id, so a demo keeps working when other
+	 * plugins add demos to the list. A number is still accepted as the demo's
+	 * index, for links made before import IDs were used.
+	 *
+	 * @param array      $import_files List of demos (inspiro_starter_sites/import_files).
+	 * @param string|int $key          The demo's import_id, or its index.
+	 * @return int|null Index of the demo in $import_files, or null if there's no such demo.
+	 */
+	public static function get_import_index( $import_files, $key ) {
+		$key = is_scalar( $key ) ? trim( (string) $key ) : '';
+		if ( '' === $key ) {
+			return null;
+		}
+
+		foreach ( (array) $import_files as $index => $import_file ) {
+			if ( isset( $import_file['import_id'] ) && (string) $import_file['import_id'] === $key ) {
+				return (int) $index;
+			}
+		}
+
+		if ( ctype_digit( $key ) && isset( $import_files[ (int) $key ] ) ) {
+			return (int) $key;
+		}
+
+		return null;
+	}
+
+	/**
+	 * The value that identifies a demo in links and requests: its import_id,
+	 * or its index when it has no import_id.
+	 *
+	 * @param int   $index       Index of the demo in the list of import files.
+	 * @param array $import_file The demo.
+	 * @return string
+	 */
+	public static function get_import_key( $index, $import_file ) {
+		return ! empty( $import_file['import_id'] ) ? (string) $import_file['import_id'] : (string) $index;
+	}
 
 	/**
 	 * Helper function: a simple check for valid import file format.

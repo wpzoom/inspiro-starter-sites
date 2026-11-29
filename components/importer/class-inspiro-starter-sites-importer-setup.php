@@ -157,23 +157,37 @@ class Inspiro_Starter_Sites_Importer_Setup {
 		// Check if user is on the theme recommended plugins step and a demo was selected.
 		if ( isset( $_GET['step'] ) && $_GET['step'] === 'import' && isset( $_GET['import'] ) ) {
 
-			$import_index = (int) sanitize_text_field( wp_unslash( $_GET['import'] ) );
-
 			check_admin_referer( 'importer_step' );
 
-			$import_files = $this->import_files();
-			$import_id    = isset( $import_files[ $import_index ]['import_id'] ) ? $import_files[ $import_index ]['import_id'] : '';
+			// The demo, from the same list the importer uses, so demos added by
+			// other plugins are found too.
+			$import_files = \Inspiro\Starter_Sites\Helpers::validate_import_file_info( \Inspiro\Starter_Sites\Helpers::apply_filters( 'inspiro_starter_sites/import_files', array() ) );
+			$import_index = \Inspiro\Starter_Sites\Helpers::get_import_index( $import_files, sanitize_text_field( wp_unslash( $_GET['import'] ) ) );
+			$import_id    = null !== $import_index && isset( $import_files[ $import_index ]['import_id'] ) ? $import_files[ $import_index ]['import_id'] : '';
 
-			$demo_plugins = $this->demo_plugins();
+			/**
+			 * Filters the plugins each demo needs, by import_id. They are shown
+			 * as required on the demo's plugin step.
+			 *
+			 * Each plugin is a slug from the plugin's own list (see
+			 * plugin_catalog()), or an array with 'slug', 'name' and 'desc', and
+			 * optionally 'source' (a zip URL, for a plugin that isn't on
+			 * WordPress.org) and 'required'.
+			 *
+			 * @param array $demo_plugins import_id => list of plugins.
+			 */
+			$demo_plugins = \Inspiro\Starter_Sites\Helpers::apply_filters( 'inspiro_starter_sites/demo_plugins', $this->demo_plugins() );
 			$catalog      = $this->plugin_catalog();
 
-			if ( isset( $demo_plugins[ $import_id ] ) ) {
-				foreach ( $demo_plugins[ $import_id ] as $slug ) {
-					if ( isset( $catalog[ $slug ] ) ) {
+			if ( $import_id && ! empty( $demo_plugins[ $import_id ] ) ) {
+				foreach ( (array) $demo_plugins[ $import_id ] as $plugin ) {
+					if ( is_string( $plugin ) && isset( $catalog[ $plugin ] ) ) {
 						$theme_plugins[] = array_merge(
-							$catalog[ $slug ],
-							[ 'slug' => $slug, 'required' => true ]
+							$catalog[ $plugin ],
+							[ 'slug' => $plugin, 'required' => true ]
 						);
+					} elseif ( is_array( $plugin ) && ! empty( $plugin['slug'] ) && ! empty( $plugin['name'] ) ) {
+						$theme_plugins[] = array_merge( [ 'desc' => '', 'required' => true ], $plugin );
 					}
 				}
 			}
@@ -283,7 +297,42 @@ class Inspiro_Starter_Sites_Importer_Setup {
 		];
 	}
 
-	public function import_files() {
+	/**
+	 * Demos for the active theme, merged with demos other plugins add.
+	 *
+	 * This plugin's demos come first, so their place in the list doesn't
+	 * depend on the order of filter callbacks. Demos with an import_id that's
+	 * already in the list are left out.
+	 *
+	 * @param array $import_files Demos added by other callbacks.
+	 * @return array
+	 */
+	public function import_files( $import_files = array() ) {
+		$files = $this->get_import_files();
+		$ids   = array_filter( wp_list_pluck( $files, 'import_id' ) );
+
+		foreach ( (array) $import_files as $import_file ) {
+			if ( ! is_array( $import_file ) ) {
+				continue;
+			}
+			if ( ! empty( $import_file['import_id'] ) && in_array( $import_file['import_id'], $ids, true ) ) {
+				continue;
+			}
+			$files[] = $import_file;
+			if ( ! empty( $import_file['import_id'] ) ) {
+				$ids[] = $import_file['import_id'];
+			}
+		}
+
+		return $files;
+	}
+
+	/**
+	 * This plugin's demos for the active theme.
+	 *
+	 * @return array
+	 */
+	private function get_import_files() {
 
 		$demos_preview_url = INSPIRO_STARTER_SITES_URL .'assets/images/preview-demos/';
 
@@ -688,7 +737,23 @@ class Inspiro_Starter_Sites_Importer_Setup {
 		] );
 	}
 
-	public function premium_demos() {
+	/**
+	 * Premium demo sections for the active theme, merged with sections other
+	 * plugins add. A section another callback added under the same key wins.
+	 *
+	 * @param array $premium_demos Sections added by other callbacks.
+	 * @return array
+	 */
+	public function premium_demos( $premium_demos = array() ) {
+		return array_merge( $this->get_premium_demos(), (array) $premium_demos );
+	}
+
+	/**
+	 * This plugin's premium demo sections for the active theme.
+	 *
+	 * @return array
+	 */
+	private function get_premium_demos() {
 
 		// Foodica (free) shows the Foodica PRO demos instead of Inspiro's.
 		if ( \Inspiro\Starter_Sites\Helpers::is_foodica_lite() ) {

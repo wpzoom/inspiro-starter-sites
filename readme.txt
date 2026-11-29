@@ -146,6 +146,12 @@ Yes, all templates can be customized using either Gutenberg or Elementor, depend
 
 == Changelog ==
 
+= Unreleased =
+* Improved: demos are picked by their import ID instead of their position in the list, so demos added by other plugins keep working wherever they appear. Links with a number still work
+* New: the inspiro_starter_sites/demo_plugins filter, to set the plugins a demo needs (including plugins from a zip URL)
+* Improved: the plugin's own callbacks on inspiro_starter_sites/import_files and inspiro_starter_sites_premium_demos keep demos added by other callbacks, whatever their priority
+* Fixed: a demo added by another plugin was matched against the plugin's own list on the plugin step, so it could get another demo's required plugins
+
 = 1.8.0 =
 * New: Academica support. With the free Academica theme active, Import Demo lists the "College (Academica Lite)" demo: pages, news posts, menus, footer widgets and the contact form, set up like the Academica demo
 * New: the Academica PRO demos are shown below it, marked PRO, with a View Demo button
