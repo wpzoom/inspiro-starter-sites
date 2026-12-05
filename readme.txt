@@ -147,12 +147,8 @@ Yes, all templates can be customized using either Gutenberg or Elementor, depend
 == Changelog ==
 
 = 1.8.1 =
-* Fixed: AI demo headlines came out at the theme's own heading size with loose line spacing; they now use the size and spacing of the demo's design
-* Fixed: on AI demo pages with a solid header, a first section with little top padding sat partly under the menu
-* Fixed: round portraits in AI demos were stretched into ovals
-* Fixed: AI demo tile grids lost their large tiles and showed every tile at the same size
-* Fixed: an AI demo row split into two parts (a photo beside a quote, text beside a photo) could drop its second part below the first, or stack both halves
-* Fixed: a centred AI demo heading and the paragraph under it started at different left edges
+* Improved: AI-generated demos: bigger headlines, round portraits and cleaner photo, tile and two-column layouts
+* Fixed: the first section of an AI demo page could sit under the menu
 
 = 1.8.0 =
 * New: Academica support. With the free Academica theme active, Import Demo lists the "College (Academica Lite)" demo: pages, news posts, menus, footer widgets and the contact form, set up like the Academica demo
