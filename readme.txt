@@ -5,7 +5,7 @@ Author URI:			https://www.wpzoom.com/
 Requires at least: 	6.5
 Tested up to: 		7.2
 Requires PHP: 		7.4  
-Stable tag: 		1.8.0
+Stable tag: 		1.8.1
 License: 			GPLv2 or later  
 License URI: 		https://www.gnu.org/licenses/gpl-2.0.html
 Tags: 				starter sites, templates, demo importer, elementor, gutenberg
@@ -145,6 +145,14 @@ Yes, all templates can be customized using either Gutenberg or Elementor, depend
 4. Demo Imported message
 
 == Changelog ==
+
+= 1.8.1 =
+* Fixed: AI demo headlines came out at the theme's own heading size with loose line spacing; they now use the size and spacing of the demo's design
+* Fixed: on AI demo pages with a solid header, a first section with little top padding sat partly under the menu
+* Fixed: round portraits in AI demos were stretched into ovals
+* Fixed: AI demo tile grids lost their large tiles and showed every tile at the same size
+* Fixed: an AI demo row split into two parts (a photo beside a quote, text beside a photo) could drop its second part below the first, or stack both halves
+* Fixed: a centred AI demo heading and the paragraph under it started at different left edges
 
 = 1.8.0 =
 * New: Academica support. With the free Academica theme active, Import Demo lists the "College (Academica Lite)" demo: pages, news posts, menus, footer widgets and the contact form, set up like the Academica demo
