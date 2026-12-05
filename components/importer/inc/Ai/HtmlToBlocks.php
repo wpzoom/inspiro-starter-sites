@@ -209,6 +209,7 @@ class HtmlToBlocks {
 		}
 
 		$this->sanitize_dom( $doc );
+		$this->normalize_layouts( $doc );
 
 		$body = $doc->getElementsByTagName( 'body' )->item( 0 );
 		if ( ! $body ) {
@@ -1647,6 +1648,85 @@ class HtmlToBlocks {
 	/**
 	 * Remove scripts, event handlers, and javascript: URLs from the DOM.
 	 */
+	/**
+	 * Layout requests the model writes in ways that break once rendered:
+	 *
+	 * - An explicit native layout (data-layout) wins over an ai-cols-N class
+	 *   on the same element. "<div class='ai-cols-3' data-layout='grid'>"
+	 *   used to become plain columns, dropping the grid and its tile spans.
+	 * - A row whose children all have percentage widths that fill the row
+	 *   (38% + 62%) plus the gap is wider than its container, so the second
+	 *   child always wrapped below the first. Such a row is a column split:
+	 *   it becomes ai-cols-N with data-width, which keeps the proportions on
+	 *   wide screens and stacks on phones.
+	 * - A row whose children all carry data-grow='1' (equal halves, thirds):
+	 *   WordPress grows each child from its content width, so two text-heavy
+	 *   halves each took a full line and stacked. It becomes equal columns.
+	 *
+	 * @param \DOMDocument $doc
+	 */
+	private function normalize_layouts( \DOMDocument $doc ) {
+		$xpath = new \DOMXPath( $doc );
+		foreach ( iterator_to_array( $xpath->query( '//*[@data-layout]' ) ) as $el ) {
+			$type = strtolower( trim( $el->getAttribute( 'data-layout' ) ) );
+
+			$children = array();
+			foreach ( $el->childNodes as $child ) {
+				if ( XML_ELEMENT_NODE === $child->nodeType ) {
+					$children[] = $child;
+				}
+			}
+
+			$widths  = array();
+			$growing = false;
+			$is_row  = in_array( $type, array( 'flex', 'row' ), true ) && in_array( $el->nodeName, array( 'div', 'aside' ), true ) && count( $children ) >= 2 && count( $children ) <= 4;
+			if ( $is_row ) {
+				$growing = true;
+				foreach ( $children as $child ) {
+					if ( '1' !== trim( $child->getAttribute( 'data-grow' ) ) ) {
+						$growing = false;
+						break;
+					}
+				}
+			}
+			if ( $is_row && ! $growing ) {
+				foreach ( $children as $child ) {
+					if ( ! preg_match( '/^(\d{1,2}(?:\.\d{1,2})?)%$/', trim( $child->getAttribute( 'data-basis' ) ), $m ) ) {
+						$widths = array();
+						break;
+					}
+					$widths[] = (float) $m[1];
+				}
+			}
+
+			if ( $growing || ( $widths && array_sum( $widths ) >= 90 ) ) {
+				foreach ( $children as $child ) {
+					if ( ! $growing && '' === trim( $child->getAttribute( 'data-width' ) ) ) {
+						$child->setAttribute( 'data-width', trim( $child->getAttribute( 'data-basis' ) ) );
+					}
+					$child->removeAttribute( 'data-basis' );
+					$child->removeAttribute( 'data-grow' );
+				}
+				$align = strtolower( trim( $el->getAttribute( 'data-align' ) ) );
+				if ( in_array( $align, array( 'top', 'center', 'bottom' ), true ) && '' === trim( $el->getAttribute( 'data-valign' ) ) ) {
+					$el->setAttribute( 'data-valign', $align );
+				}
+				foreach ( array( 'data-layout', 'data-gap', 'data-justify', 'data-align', 'data-wrap' ) as $name ) {
+					$el->removeAttribute( $name );
+				}
+				$class = preg_replace( '/\bai-cols-\d\b/', '', $el->getAttribute( 'class' ) );
+				$el->setAttribute( 'class', trim( preg_replace( '/\s+/', ' ', $class . ' ai-cols-' . count( $children ) ) ) );
+				continue;
+			}
+
+			// A native layout keeps its own element: drop the competing class.
+			if ( preg_match( '/\bai-cols-\d\b/', $el->getAttribute( 'class' ) ) ) {
+				$class = preg_replace( '/\bai-cols-\d\b/', '', $el->getAttribute( 'class' ) );
+				$el->setAttribute( 'class', trim( preg_replace( '/\s+/', ' ', $class ) ) );
+			}
+		}
+	}
+
 	private function sanitize_dom( \DOMDocument $doc ) {
 		$xpath = new \DOMXPath( $doc );
 

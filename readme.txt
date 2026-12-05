@@ -5,7 +5,7 @@ Author URI:			https://www.wpzoom.com/
 Requires at least: 	6.5
 Tested up to: 		7.2
 Requires PHP: 		7.4  
-Stable tag: 		1.8.0
+Stable tag: 		1.8.1
 License: 			GPLv2 or later  
 License URI: 		https://www.gnu.org/licenses/gpl-2.0.html
 Tags: 				starter sites, templates, demo importer, elementor, gutenberg
@@ -145,6 +145,10 @@ Yes, all templates can be customized using either Gutenberg or Elementor, depend
 4. Demo Imported message
 
 == Changelog ==
+
+= 1.8.1 =
+* Improved: AI-generated demos: bigger headlines, round portraits and cleaner photo, tile and two-column layouts
+* Fixed: the first section of an AI demo page could sit under the menu
 
 = 1.8.0 =
 * New: Academica support. With the free Academica theme active, Import Demo lists the "College (Academica Lite)" demo: pages, news posts, menus, footer widgets and the contact form, set up like the Academica demo

@@ -65,6 +65,7 @@ class AiDemoGenerator {
 		add_action( 'admin_enqueue_scripts', array( $this, 'admin_enqueue_scripts' ), 20 );
 		add_action( 'admin_footer', array( $this, 'premium_dashboard_hero' ) );
 		add_action( 'wp_head', array( $this, 'print_demo_css' ), 100 );
+		add_action( 'wp_footer', array( $this, 'print_header_clearance' ), 100 );
 		add_action( 'enqueue_block_assets', array( $this, 'enqueue_editor_demo_css' ) );
 
 		add_action( 'wp_ajax_inspiro_starter_sites_ai_quota', array( $this, 'ajax_quota' ) );
@@ -4817,7 +4818,7 @@ class AiDemoGenerator {
 		$css .= "\n.iss-ai-demo.iss-ai-demo{padding-top:0;padding-bottom:0}"
 			. ".iss-ai-demo.iss-ai-demo .ai-container{max-width:1200px;padding-left:0;padding-right:0}"
 			. ".iss-ai-demo.iss-ai-demo .wp-block-separator{width:100%;max-width:none;margin-left:0;margin-right:0}"
-			. ".iss-ai-demo figure{margin:0}.iss-ai-demo img{height:auto;max-width:100%}.iss-ai-demo .wp-block-image{margin:0}.iss-ai-demo .wp-block-image img{width:100%}"
+			. ".iss-ai-demo figure{margin:0}.iss-ai-demo img{height:auto;max-width:100%}.iss-ai-demo .wp-block-image{margin:0}.iss-ai-demo :where(.wp-block-image) img{width:100%}"
 			. ".iss-ai-demo .wp-block-button__link{text-decoration:none;padding:calc(0.667em + 2px) calc(1.333em + 2px)}"
 			. ".iss-ai-demo .wp-block-buttons{display:flex;flex-wrap:wrap;gap:.75rem}"
 			. ".iss-ai-demo ul.wp-block-list,.iss-ai-demo ol.wp-block-list{padding-left:1.4em;margin-bottom:1em}"
@@ -4865,7 +4866,7 @@ class AiDemoGenerator {
 			// as one block).
 			$fonts = ! empty( $demos[ $plan_id ]['font_css'] ) ? $demos[ $plan_id ]['font_css'] . "\n" : '';
 
-			return $this->scale_css_for_theme( $fonts . $this->without_native_grids( $demos[ $plan_id ]['css'], $post_id ) );
+			return $this->scale_css_for_theme( $this->outrank_theme_rules( $fonts . $this->without_native_grids( $demos[ $plan_id ]['css'], $post_id ) ) );
 		}
 
 		$state = $this->get_plan_state( $plan_id );
@@ -4873,7 +4874,7 @@ class AiDemoGenerator {
 			return '';
 		}
 		$font_css = ! empty( $state['plan']['font_css'] ) ? $state['plan']['font_css'] . "\n" : '';
-		return $this->scale_css_for_theme( $font_css . $this->without_native_grids( $state['plan']['css'], $post_id ) );
+		return $this->scale_css_for_theme( $this->outrank_theme_rules( $font_css . $this->without_native_grids( $state['plan']['css'], $post_id ) ) );
 	}
 
 	/**
@@ -4901,6 +4902,73 @@ class AiDemoGenerator {
 	 * @param string $css Demo stylesheet.
 	 * @return string
 	 */
+	/**
+	 * Keep the demo's own rules ahead of theme rules that would beat them.
+	 *
+	 * - Inspiro prints its Customizer heading size as
+	 *   "h1:not(.entry-title):not(.page-title):not(.site-title)" (0,3,1), which
+	 *   outranks ".iss-ai-demo h1" (0,1,1): every AI headline came out at the
+	 *   theme's 45px with a 1.4 line height. Each selector that ends at an h1
+	 *   gets the same :not() chain, which lifts it above the theme's rule
+	 *   while keeping the demo's own rules in their order.
+	 * - A centred native stack centres its lines too (see below).
+	 * - Stylesheets stored before 1.8.1 carry a bridge rule that set every
+	 *   image block's image to 100% wide at the same weight as the demo's
+	 *   rules, so a 120px round portrait stretched into an oval.
+	 *
+	 * @param string $css
+	 * @return string
+	 */
+	private function outrank_theme_rules( $css ) {
+		$css = str_replace( '.iss-ai-demo .wp-block-image img{width:100%}', '.iss-ai-demo :where(.wp-block-image) img{width:100%}', (string) $css );
+
+		// A native stack centred with data-justify='center' centres its
+		// children's boxes only: a 12ch headline over a 38ch paragraph then
+		// starts at two different left edges. Centre the lines too, as
+		// sanitize_css() does for a CSS column with align-items:center (kept
+		// at the lowest weight so the demo's own text-align still wins).
+		if ( false === strpos( $css, 'is-content-justification-center){text-align:center}' ) ) {
+			$css .= "\n.iss-ai-demo :where(.is-vertical.is-content-justification-center){text-align:center}";
+		}
+
+		$boost = ':not(.entry-title):not(.page-title):not(.site-title)';
+		return preg_replace_callback(
+			'/(^|[{}])([^{}@]+)\{/',
+			static function ( $m ) use ( $boost ) {
+				$parts = array();
+				$depth = 0;
+				$start = 0;
+				$list  = $m[2];
+				$len   = strlen( $list );
+				for ( $i = 0; $i < $len; $i++ ) {
+					$c = $list[ $i ];
+					if ( '(' === $c ) {
+						$depth++;
+					} elseif ( ')' === $c ) {
+						$depth--;
+					} elseif ( ',' === $c && 0 === $depth ) {
+						$parts[] = substr( $list, $start, $i - $start );
+						$start   = $i + 1;
+					}
+				}
+				$parts[] = substr( $list, $start );
+
+				foreach ( $parts as $k => $selector ) {
+					$trimmed = rtrim( $selector );
+					// Only selectors whose last compound is an h1 (with classes or
+					// pseudo-classes), not already boosted, no pseudo-element.
+					if ( false === strpos( $trimmed, '::' ) && false === strpos( $trimmed, $boost )
+						&& preg_match( '/(^|[\s>+~(])h1(?:[.:#\[][^\s>+~]*)?$/i', trim( $trimmed ) ) ) {
+						$parts[ $k ] = $trimmed . $boost . substr( $selector, strlen( $trimmed ) );
+					}
+				}
+
+				return $m[1] . implode( ',', $parts ) . '{';
+			},
+			$css
+		);
+	}
+
 	private function scale_css_for_theme( $css ) {
 		if ( ! self::is_premium_inspiro() ) {
 			return $css;
@@ -4930,6 +4998,53 @@ class AiDemoGenerator {
 		}
 
 		echo "\n<style id=\"inspiro-starter-sites-ai-css\">\n" . $css . "\n</style>\n"; // phpcs:ignore WordPress.Security.EscapeOutput -- sanitized in sanitize_css().
+	}
+
+	/**
+	 * Keep a generated page's first section clear of a fixed header.
+	 *
+	 * Pages with the solid header use the theme's full-width template, and
+	 * Inspiro (Lite) takes away that template's top padding: its fixed
+	 * header then floats over whatever the page opens with. A first section
+	 * with little top padding slid under the menu. This measures the overlap
+	 * after layout and pushes the content down by exactly that much — no
+	 * change where nothing overlaps, and none on pages built to sit under
+	 * the header (iss-ai-under-header).
+	 */
+	public function print_header_clearance() {
+		if ( ! is_singular( 'page' ) || '' === $this->get_demo_css_for_post( get_queried_object_id() ) ) {
+			return;
+		}
+		?>
+<script id="inspiro-starter-sites-ai-header-clearance">
+( function () {
+	function clear() {
+		var header = document.querySelector( '#masthead, .site-header' );
+		var first = document.querySelector( '.entry-content > .iss-ai-demo' );
+		if ( ! header || ! first || first.classList.contains( 'iss-ai-under-header' ) ) {
+			return;
+		}
+		var position = window.getComputedStyle( header ).position;
+		// Measure at the top of the page only: the header changes while scrolling.
+		if ( window.scrollY > 0 || ( 'fixed' !== position && 'absolute' !== position ) ) {
+			return;
+		}
+		first.style.marginTop = '';
+		var overlap = header.getBoundingClientRect().bottom - first.getBoundingClientRect().top;
+		if ( overlap > 0 ) {
+			first.style.marginTop = Math.ceil( overlap ) + 'px';
+		}
+	}
+	if ( 'loading' === document.readyState ) {
+		document.addEventListener( 'DOMContentLoaded', clear );
+	} else {
+		clear();
+	}
+	window.addEventListener( 'load', clear );
+	window.addEventListener( 'resize', clear );
+}() );
+</script>
+		<?php
 	}
 
 	/**
