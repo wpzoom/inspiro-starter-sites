@@ -106,6 +106,24 @@ class CssCascade {
 	}
 
 	/**
+	 * Whether the stylesheet draws a border on one side of the element
+	 * (shorthands and longhands both count).
+	 *
+	 * @param \DOMElement $el
+	 * @param string      $side top | bottom.
+	 * @return bool
+	 */
+	public function draws_border( \DOMElement $el, $side ) {
+		$logical = 'top' === $side ? 'block-start' : 'block-end';
+		$value   = $this->cascaded_any( $el, array( 'border', 'border-block', 'border-' . $side, 'border-' . $logical, 'border-' . $side . '-width', 'border-' . $side . '-style' ) );
+		if ( null === $value ) {
+			return false;
+		}
+		$value = strtolower( trim( $this->resolve_vars( $el, $value ) ) );
+		return '' !== $value && ! preg_match( '/\b(none|hidden)\b/', $value ) && ! preg_match( '/^0(px|rem|em)?$/', $value );
+	}
+
+	/**
 	 * The computed value: cascaded, else inherited for inherited properties.
 	 *
 	 * @param \DOMElement $el
