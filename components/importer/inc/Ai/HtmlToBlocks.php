@@ -458,6 +458,21 @@ class HtmlToBlocks {
 				return $this->details_block( $el );
 
 			case 'hr':
+				// A rule between rows that already draw their own border
+				// would double every line (row border + separator): skip it.
+				if ( $this->cascade ) {
+					$prev = $el->previousSibling;
+					while ( $prev && XML_ELEMENT_NODE !== $prev->nodeType ) {
+						$prev = $prev->previousSibling;
+					}
+					$next = $el->nextSibling;
+					while ( $next && XML_ELEMENT_NODE !== $next->nodeType ) {
+						$next = $next->nextSibling;
+					}
+					if ( ( $prev && $this->cascade->draws_border( $prev, 'bottom' ) ) || ( $next && $this->cascade->draws_border( $next, 'top' ) ) ) {
+						return '';
+					}
+				}
 				// Classes preserved: .ai-rule hairline dividers are a core
 				// editorial device in the design system.
 				$hr_classes = $this->classes( $el );
