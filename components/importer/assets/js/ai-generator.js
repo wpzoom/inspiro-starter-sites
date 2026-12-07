@@ -608,6 +608,7 @@ jQuery( function ( $ ) {
 								'<a href="' + esc( config.site_url || '#' ) + '" target="_blank" rel="noopener" class="button button-primary js-iss-ai-view-site">' + esc( t.view_site || '' ) + '</a>' +
 								'<a href="' + esc( config.pages_url || '#' ) + '" class="button js-iss-ai-edit-pages">' + esc( t.edit_pages || '' ) + '</a>' +
 							'</div>' +
+							'<div class="js-iss-ai-success-nextsteps"></div>' +
 
 							// Survey. Every answer is optional — Send stays
 							// disabled until at least one of them is given.
@@ -1704,6 +1705,7 @@ jQuery( function ( $ ) {
 				setProgress( '', 1 );
 				resetFeedback();
 				showStep( 'success' );
+				loadNextSteps();
 				renderHeroExisting( { site_title: planState.site_title || '', page_count: ( planState.pages || [] ).length } );
 			} )
 			.fail( function ( xhr, textStatus ) {
@@ -2555,5 +2557,59 @@ jQuery( function ( $ ) {
 			e.preventDefault();
 			submitVerify();
 		}
+	} );
+
+	/* -----------------------------------------------------------------
+	 * "Make it yours": the steps left after a demo is generated — on the
+	 * success screen and in a panel under the hero.
+	 */
+	function loadNextSteps() {
+		var $modalSlot = $root.find( '.js-iss-ai-success-nextsteps' ).empty();
+		ajax( 'inspiro_starter_sites_ai_next_steps', { context: 'modal' } ).done( function ( res ) {
+			if ( res && res.success && res.data ) {
+				$modalSlot.html( res.data.html || '' );
+			}
+		} );
+		ajax( 'inspiro_starter_sites_ai_next_steps', { context: 'panel' } ).done( function ( res ) {
+			if ( res && res.success && res.data ) {
+				$( '.js-iss-ai-nextsteps-slot' ).html( res.data.html || '' );
+			}
+		} );
+	}
+
+	$( document ).on( 'click', '.js-iss-ai-nextsteps-more', function () {
+		var $list = $( this ).closest( '.js-iss-ai-nextsteps' );
+		$list.find( '.iss-ai-nextsteps__item.is-more' ).removeAttr( 'hidden' );
+		$( this ).remove();
+	} );
+
+	$( document ).on( 'change', '.js-iss-ai-nextstep-toggle', function () {
+		var $box  = $( this );
+		var $list = $box.closest( '.js-iss-ai-nextsteps' );
+		var open  = ! $list.find( '.js-iss-ai-nextsteps-more' ).length;
+		$box.prop( 'disabled', true );
+		ajax( 'inspiro_starter_sites_ai_next_step', {
+			step:    $box.val(),
+			done:    $box.is( ':checked' ) ? 1 : 0,
+			context: $list.data( 'context' ) || 'panel'
+		} ).done( function ( res ) {
+			if ( res && res.success && res.data ) {
+				var $fresh = $( res.data.html || '' );
+				if ( open ) {
+					$fresh.find( '.iss-ai-nextsteps__item.is-more' ).removeAttr( 'hidden' );
+					$fresh.find( '.js-iss-ai-nextsteps-more' ).remove();
+				}
+				$list.replaceWith( $fresh );
+			}
+		} ).always( function () {
+			$box.prop( 'disabled', false );
+		} );
+	} );
+
+	$( document ).on( 'click', '.js-iss-ai-nextsteps-dismiss', function () {
+		$( this ).closest( '.js-iss-ai-nextsteps' ).slideUp( 150, function () {
+			$( this ).remove();
+		} );
+		ajax( 'inspiro_starter_sites_ai_next_step', { dismiss: 1, context: 'panel' } );
 	} );
 } );

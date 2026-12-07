@@ -85,6 +85,9 @@ class AiDemoGenerator {
 		add_action( 'wp_ajax_inspiro_starter_sites_ai_add_page', array( $this, 'ajax_add_ai_page' ) );
 		add_action( 'wp_ajax_inspiro_starter_sites_ai_regenerate_page', array( $this, 'ajax_regenerate_ai_page' ) );
 
+		// "Make it yours": the steps left after a demo is generated.
+		NextSteps::init();
+
 		// Mirror of the pre-import starter-content warning: when an AI demo
 		// exists, warn before a CLASSIC demo import that it won't remove the
 		// AI content (priority 6 = right after the starter-content notice).
@@ -201,6 +204,7 @@ class AiDemoGenerator {
 				</div>
 			</div>
 		</div>
+		<div class="js-iss-ai-nextsteps-slot"><?php echo NextSteps::render( 'panel' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in render(). ?></div>
 		<?php
 	}
 

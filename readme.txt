@@ -5,7 +5,7 @@ Author URI:			https://www.wpzoom.com/
 Requires at least: 	6.5
 Tested up to: 		7.2
 Requires PHP: 		7.4  
-Stable tag: 		1.8.2
+Stable tag: 		1.9.0
 License: 			GPLv2 or later  
 License URI: 		https://www.gnu.org/licenses/gpl-2.0.html
 Tags: 				starter sites, templates, demo importer, elementor, gutenberg
@@ -145,6 +145,9 @@ Yes, all templates can be customized using either Gutenberg or Elementor, depend
 4. Demo Imported message
 
 == Changelog ==
+
+= 1.9.0 =
+* New: after an AI demo is generated, a short checklist of what to make your own next
 
 = 1.8.2 =
 * Fixed: step lists in AI demos could show two lines between steps
