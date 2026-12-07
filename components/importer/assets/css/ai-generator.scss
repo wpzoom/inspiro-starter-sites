@@ -3328,3 +3328,205 @@ select.iss-ai-input {
     align-items: flex-start;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   "Make it yours": steps left after a demo is generated (success screen and
+   the panel under the hero).
+   ------------------------------------------------------------------------- */
+.iss-ai-nextsteps {
+  position: relative;
+  margin-top: 28px;
+  padding: 20px 22px 16px;
+  border: 1px solid #e4e4e7;
+  border-radius: 12px;
+  background: #fff;
+  color: #1d1d1f;
+  text-align: start;
+}
+
+.iss-ai-nextsteps--panel {
+  margin: 20px 0 24px;
+}
+
+.iss-ai-nextsteps__title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+  margin: 0 0 12px;
+  padding-inline-end: 28px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #1d1d1f;
+}
+
+.iss-ai-nextsteps__count {
+  font-size: 12px;
+  font-weight: 400;
+  color: #6b7280;
+}
+
+.iss-ai-nextsteps__dismiss {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 12px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #9ca3af;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.iss-ai-nextsteps__dismiss:hover {
+  background: #f3f4f6;
+  color: #1d1d1f;
+}
+
+.iss-ai-nextsteps__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.iss-ai-nextsteps__item {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 0;
+  padding: 12px 0;
+  border-top: 1px solid #f0f1f3;
+}
+
+.iss-ai-nextsteps__item:first-child {
+  border-top: 0;
+}
+
+.iss-ai-nextsteps__item[hidden] {
+  display: none;
+}
+
+.iss-ai-nextsteps__check {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1.5px solid #c9ccd1;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1;
+}
+
+/* Manual steps: a round checkbox that matches the automatic ticks, beating
+   wp-admin's own checkbox look. */
+.iss-ai-nextsteps input[type="checkbox"].iss-ai-nextsteps__toggle {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  margin: 0;
+  border: 1.5px solid #c9ccd1;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.iss-ai-nextsteps input[type="checkbox"].iss-ai-nextsteps__toggle:hover {
+  border-color: #1f9d55;
+}
+
+.iss-ai-nextsteps input[type="checkbox"].iss-ai-nextsteps__toggle:checked {
+  border-color: #1f9d55;
+  background: #1f9d55;
+}
+
+.iss-ai-nextsteps input[type="checkbox"].iss-ai-nextsteps__toggle:checked::before {
+  content: "";
+  display: block;
+  width: 5px;
+  height: 9px;
+  margin: 2px auto 0;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  float: none;
+}
+
+.iss-ai-nextsteps__item.is-done .iss-ai-nextsteps__check {
+  border-color: #1f9d55;
+  background: #1f9d55;
+}
+
+.iss-ai-nextsteps__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.iss-ai-nextsteps__name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.iss-ai-nextsteps__text {
+  font-size: 12px;
+  color: #4b5563;
+}
+
+.iss-ai-nextsteps__item.is-done .iss-ai-nextsteps__name {
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.iss-ai-nextsteps .button.iss-ai-nextsteps__action {
+  flex-shrink: 0;
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1px solid #d4d6db;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: none;
+  color: #1d1d1f;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 30px;
+}
+
+.iss-ai-nextsteps .button.iss-ai-nextsteps__action:hover,
+.iss-ai-nextsteps .button.iss-ai-nextsteps__action:focus {
+  border-color: #1d1d1f;
+  background: #fff;
+  color: #1d1d1f;
+}
+
+.iss-ai-nextsteps__more {
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .iss-ai-nextsteps__item {
+    flex-wrap: wrap;
+  }
+
+  .iss-ai-nextsteps__body {
+    flex-basis: calc(100% - 36px);
+  }
+
+  .iss-ai-nextsteps .iss-ai-nextsteps__action {
+    margin-inline-start: 32px;
+  }
+}
