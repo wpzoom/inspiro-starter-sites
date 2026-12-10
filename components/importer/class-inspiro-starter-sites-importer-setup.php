@@ -129,6 +129,15 @@ class Inspiro_Starter_Sites_Importer_Setup {
 				'required'    => false,
 				'preselected' => true,
 			];
+			// The demo includes a small shop (products and their photos). Ticked, not required:
+			// without WooCommerce the demo imports without the products.
+			$theme_plugins[] = [
+				'name'        => 'WooCommerce',
+				'slug'        => 'woocommerce',
+				'desc'        => __( 'Adds the demo shop: products with photos, and the Shop, Cart, Checkout and My account pages.', 'inspiro-starter-sites' ),
+				'required'    => false,
+				'preselected' => true,
+			];
 		}
 
 		// Academica's demo needs no plugins: no Instagram feed, and its Contact page has
@@ -1486,8 +1495,10 @@ class Inspiro_Starter_Sites_Importer_Setup {
 	 * not _product_image_gallery; the demo stores the photos' Pexels ids in _bq_gallery_px and each
 	 * photo's id in _bq_px), and builds the product lookup table that sorting (bestsellers, price) and
 	 * lookups by SKU read, since imported products only have the values in post meta.
+	 *
+	 * @param string $menu_name Menu that gets the Shop and Cart links; '' leaves the menus alone.
 	 */
-	public static function setup_woocommerce_demo() {
+	public static function setup_woocommerce_demo( $menu_name = 'Main' ) {
 		if ( ! class_exists( 'WooCommerce' ) || ! function_exists( 'wc_get_page_id' ) ) {
 			return;
 		}
@@ -1495,7 +1506,7 @@ class Inspiro_Starter_Sites_Importer_Setup {
 			\WC_Install::create_pages();
 		}
 
-		$menu = get_term_by( 'name', 'Main', 'nav_menu' );
+		$menu = '' !== $menu_name ? get_term_by( 'name', $menu_name, 'nav_menu' ) : false;
 		if ( $menu ) {
 			$items  = wp_get_nav_menu_items( $menu->term_id );
 			$items  = $items ? $items : array();
@@ -1750,6 +1761,10 @@ class Inspiro_Starter_Sites_Importer_Setup {
 
 		// The Contact page embeds the form with the Form block (formId = demo post ID).
 		self::remap_form_blocks( array( 6151 => 'example-form' ) );
+
+		// The demo's shop (when WooCommerce was ticked): WooCommerce pages, product gallery photos and the
+		// product lookup table. The menus stay as on the demo, which has no Shop link.
+		self::setup_woocommerce_demo( '' );
 
 		// The demo's Additional CSS is imported as the "foodica" custom_css post. WordPress remembers
 		// "no custom CSS" (-1) once any page has been viewed, so point the theme at it, unless the
