@@ -5,7 +5,7 @@ Author URI:			https://www.wpzoom.com/
 Requires at least: 	6.5
 Tested up to: 		7.2
 Requires PHP: 		7.4  
-Stable tag: 		1.9.0
+Stable tag: 		1.9.1
 License: 			GPLv2 or later  
 License URI: 		https://www.gnu.org/licenses/gpl-2.0.html
 Tags: 				starter sites, templates, demo importer, elementor, gutenberg
@@ -150,8 +150,9 @@ Yes, all templates can be customized using either Gutenberg or Elementor, depend
 
 == Changelog ==
 
-= Unreleased =
+= 1.9.1 =
 * New: one-click AI Connect setup after an import and next to the AI Demo Generator
+* Improved: the Foodica Lite demo imports its shop products, with WooCommerce optional
 
 = 1.9.0 =
 * New: after an AI demo is generated, a short checklist of what to make your own next
