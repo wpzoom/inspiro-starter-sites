@@ -207,7 +207,11 @@ if( isset( $plugin_import_page['parent_slug'] ) && 'themes.php' !== $plugin_impo
 					<span class="inspiro-starter-sites-ai-next__icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg></span>
 					<h3><?php esc_html_e( 'Make it yours with AI', 'inspiro-starter-sites' ); ?></h3>
 					<p><?php esc_html_e( 'Your site now has the demo\'s text and photos. Connect Claude or ChatGPT, tell it about your business, and it rewrites the pages for you in this design.', 'inspiro-starter-sites' ); ?></p>
-					<a class="button button-primary" href="<?php echo esc_url( Helpers::ai_connect_url() ); ?>"><?php esc_html_e( 'Connect your AI', 'inspiro-starter-sites' ); ?> &rarr;</a>
+					<a class="button button-primary js-inspiro-starter-sites-ai-next-open" href="<?php echo esc_url( Helpers::ai_connect_url() ); ?>"><?php esc_html_e( 'Connect your AI', 'inspiro-starter-sites' ); ?> &rarr;</a>
+					<?php // AI Connect unticked or not installed: offer it in one click (the button stays here and becomes "Connect your AI"). ?>
+					<?php if ( class_exists( 'WPZOOM_AI_Connect_Installer' ) && 'active' !== \WPZOOM_AI_Connect_Installer::state() ) : ?>
+						<span class="js-inspiro-starter-sites-ai-next-install" hidden><?php Helpers::ai_connect_button(); ?></span>
+					<?php endif; ?>
 				</div>
 			<?php endif; ?>
 			<div class="inspiro-starter-sites-imported-footer">

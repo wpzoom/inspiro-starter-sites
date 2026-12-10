@@ -2212,3 +2212,21 @@ body.iss-feedback-open {
   line-height: 1.5;
   color: #6b7280;
 }
+
+/* The success card's status line under the one-click AI Connect button. */
+.inspiro-starter-sites-ai-next .inspiro-starter-sites-ai-status {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #50575e;
+}
+.inspiro-starter-sites-ai-next .inspiro-starter-sites-ai-status:empty {
+  display: none;
+}
+.inspiro-starter-sites-ai-next .inspiro-starter-sites-ai-status.is-error {
+  color: #b32d2e;
+}
+.inspiro-starter-sites-ai-next [data-wpzoom-aic].is-busy {
+  pointer-events: none;
+  opacity: 0.7;
+}

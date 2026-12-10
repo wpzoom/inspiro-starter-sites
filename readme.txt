@@ -70,6 +70,10 @@ After installing and activating the theme, click on the Starter Sites button fro
 Choose the demo you want to use and click on Import Demo. 
 Follow the steps of the installer. 
 
+= Works with AI =
+
+Connect Claude, ChatGPT or another AI assistant to your site with the free [WPZOOM AI Connect](https://wordpress.org/plugins/wpzoom-ai-connect/) plugin, then ask it to replace the demo text and photos with your own, or to import a different starter site. It is offered as an optional step in the import, and you can add it later.
+
 = Additional Resources =
 
 * [WPZOOM website](https://www.wpzoom.com)
@@ -145,6 +149,9 @@ Yes, all templates can be customized using either Gutenberg or Elementor, depend
 4. Demo Imported message
 
 == Changelog ==
+
+= Unreleased =
+* New: one-click AI Connect setup after an import and next to the AI Demo Generator
 
 = 1.9.0 =
 * New: after an AI demo is generated, a short checklist of what to make your own next
