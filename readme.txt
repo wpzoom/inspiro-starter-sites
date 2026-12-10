@@ -152,7 +152,6 @@ Yes, all templates can be customized using either Gutenberg or Elementor, depend
 
 = 1.9.1 =
 * New: one-click AI Connect setup after an import and next to the AI Demo Generator
-* Improved: the Foodica Lite demo imports its shop products, with WooCommerce optional
 
 = 1.9.0 =
 * New: after an AI demo is generated, a short checklist of what to make your own next
