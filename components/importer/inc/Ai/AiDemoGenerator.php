@@ -204,6 +204,18 @@ class AiDemoGenerator {
 				</div>
 			</div>
 		</div>
+		<?php
+		// Next to the generator: the other AI way to build the site, with Claude or ChatGPT through WPZOOM AI Connect.
+		// Shown until AI Connect is active, to users who may install or activate it. The click handler is printed
+		// here too, so the checklist's button works when the success step loads it over AJAX.
+		if ( Helpers::ai_connect_can_act() && 'active' !== \WPZOOM_AI_Connect_Installer::state() ) :
+			\WPZOOM_AI_Connect_Installer::print_script();
+			?>
+			<p class="inspiro-starter-sites-ai-connect-line">
+				<?php esc_html_e( 'Prefer your own AI? Connect Claude or ChatGPT with the free WPZOOM AI Connect plugin and edit this site by chatting.', 'inspiro-starter-sites' ); ?>
+				<?php Helpers::ai_connect_button( 'button-link' ); ?>
+			</p>
+		<?php endif; ?>
 		<div class="js-iss-ai-nextsteps-slot"><?php echo NextSteps::render( 'panel' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in render(). ?></div>
 		<?php
 	}

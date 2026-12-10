@@ -574,6 +574,59 @@ class Helpers {
 	}
 
 	/**
+	 * The labels of the one-click AI Connect button (WPZOOM_AI_Connect_Installer), in this plugin's text domain.
+	 *
+	 * @return string[]
+	 */
+	public static function ai_connect_labels() {
+		return array(
+			'install'           => __( 'Install AI Connect', 'inspiro-starter-sites' ),
+			'activate'          => __( 'Activate AI Connect', 'inspiro-starter-sites' ),
+			'open'              => __( 'Connect your AI', 'inspiro-starter-sites' ),
+			'installing'        => __( 'Installing AI Connect…', 'inspiro-starter-sites' ),
+			'activating'        => __( 'Activating…', 'inspiro-starter-sites' ),
+			'done'              => __( 'AI Connect is ready.', 'inspiro-starter-sites' ),
+			'failed'            => __( 'That did not work:', 'inspiro-starter-sites' ),
+			'fallback'          => __( 'Install it from WordPress instead', 'inspiro-starter-sites' ),
+			'error_unsupported' => __( 'WPZOOM AI Connect needs WordPress 6.9 or newer.', 'inspiro-starter-sites' ),
+			'error_install'     => __( 'You are not allowed to install plugins on this site.', 'inspiro-starter-sites' ),
+			'error_activate'    => __( 'You are not allowed to activate plugins on this site.', 'inspiro-starter-sites' ),
+			'error_files'       => __( 'WordPress could not write the plugin files here.', 'inspiro-starter-sites' ),
+		);
+	}
+
+	/**
+	 * Whether the current user can install, activate or open AI Connect from here.
+	 *
+	 * @return bool
+	 */
+	public static function ai_connect_can_act() {
+		return self::ai_connect_supported() && class_exists( 'WPZOOM_AI_Connect_Installer' ) && \WPZOOM_AI_Connect_Installer::can_act();
+	}
+
+	/**
+	 * Prints the one-click button that installs, activates or opens AI Connect. Stays on the page after install and
+	 * turns into "Connect your AI".
+	 *
+	 * @param string $class CSS classes of the button.
+	 * @return bool Whether a button was printed.
+	 */
+	public static function ai_connect_button( $class = 'button button-primary' ) {
+		if ( ! self::ai_connect_can_act() ) {
+			return false;
+		}
+		return \WPZOOM_AI_Connect_Installer::button(
+			array(
+				'source'       => 'inspiro-starter-sites',
+				'class'        => $class,
+				'labels'       => self::ai_connect_labels(),
+				'redirect'     => false,
+				'status_class' => 'inspiro-starter-sites-ai-status',
+			)
+		);
+	}
+
+	/**
 	 * Backwards compatible apply_filters helper.
 	 * With 3.0 we changed the filter prefix from 'pt-inspiro_starter_sites/' to just 'inspiro_starter_sites/',
 	 * but we needed to make sure backwards compatibility is in place.

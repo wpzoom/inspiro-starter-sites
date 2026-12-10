@@ -3530,3 +3530,28 @@ select.iss-ai-input {
     margin-inline-start: 32px;
   }
 }
+
+/* WPZOOM AI Connect: the line under the AI Demo Generator and the checklist step's button. */
+.inspiro-starter-sites-ai-connect-line {
+  max-width: 720px;
+  margin: 14px auto 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #50575e;
+  text-align: center;
+}
+.inspiro-starter-sites-ai-connect-line .button-link {
+  font-weight: 600;
+}
+.inspiro-starter-sites-ai-status {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: #50575e;
+}
+.inspiro-starter-sites-ai-status:empty {
+  display: none;
+}
+.inspiro-starter-sites-ai-status.is-error {
+  color: #b32d2e;
+}

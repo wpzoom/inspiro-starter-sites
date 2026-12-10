@@ -346,6 +346,25 @@ class NextSteps {
 			);
 		}
 
+		// WPZOOM AI Connect: let Claude or ChatGPT do the rest of this list. Done once an AI has used the site.
+		if ( Helpers::ai_connect_supported() && class_exists( 'WPZOOM_AI_Connect_Installer' ) ) {
+			$aic_state = \WPZOOM_AI_Connect_Installer::state();
+			if ( 'active' === $aic_state || \WPZOOM_AI_Connect_Installer::can_act() ) {
+				$add(
+					'ai',
+					90,
+					__( 'Let your AI do the rest', 'inspiro-starter-sites' ),
+					'active' === $aic_state
+						? __( 'Connect Claude or ChatGPT, then ask it to put in your details, photos and posts.', 'inspiro-starter-sites' )
+						: __( 'Install the free WPZOOM AI Connect plugin, then ask Claude or ChatGPT to put in your details, photos and posts.', 'inspiro-starter-sites' ),
+					__( 'Connect your AI', 'inspiro-starter-sites' ),
+					'active' === $aic_state ? \WPZOOM_AI_Connect_Installer::url( 'inspiro-starter-sites-ai-demo' ) : '',
+					'active' === $aic_state && (int) get_option( 'wpzoom_ai_connect_last_ai_call', 0 ) > 0,
+					true
+				);
+			}
+		}
+
 		// Colours and fonts.
 		$add(
 			'design',
@@ -444,7 +463,9 @@ class NextSteps {
 							<strong class="iss-ai-nextsteps__name"><?php echo esc_html( $step['title'] ); ?></strong>
 							<span class="iss-ai-nextsteps__text"><?php echo esc_html( $step['text'] ); ?></span>
 						</span>
-						<?php if ( ! $step['done'] && $step['url'] ) : ?>
+						<?php if ( ! $step['done'] && 'ai' === $step['id'] && ! $step['url'] ) : ?>
+							<span class="iss-ai-nextsteps__action"><?php Helpers::ai_connect_button( 'button' ); ?></span>
+						<?php elseif ( ! $step['done'] && $step['url'] ) : ?>
 							<a class="button iss-ai-nextsteps__action" href="<?php echo esc_url( $step['url'] ); ?>"<?php echo 'modal' === $context ? ' target="_blank" rel="noopener"' : ''; ?>><?php echo esc_html( $step['action'] ); ?></a>
 						<?php endif; ?>
 					</li>

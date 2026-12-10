@@ -545,10 +545,19 @@ jQuery( function ( $ ) {
 				$( '.js-inspiro-starter-sites-importing' ).hide();
 				$( '.js-inspiro-starter-sites-imported' ).show();
 
-				// Offer the next step with WPZOOM AI Connect when it is active now.
+				// The next step with WPZOOM AI Connect: "Connect your AI" when it is active now, otherwise the
+				// one-click install (when the user may install it).
 				var $aiNext = $( '.js-inspiro-starter-sites-ai-next' );
-				if ( $aiNext.length && ( '1' === String( $aiNext.data( 'active' ) ) || $( '.plugin-item-wpzoom-ai-connect.plugin-item--active' ).length ) ) {
-					$aiNext.prop( 'hidden', false );
+				if ( $aiNext.length ) {
+					var $aiInstall = $aiNext.find( '.js-inspiro-starter-sites-ai-next-install' );
+					if ( '1' === String( $aiNext.data( 'active' ) ) || $( '.plugin-item-wpzoom-ai-connect.plugin-item--active' ).length ) {
+						$aiInstall.remove();
+						$aiNext.prop( 'hidden', false );
+					} else if ( $aiInstall.find( '[data-wpzoom-aic]' ).length ) {
+						$aiNext.find( '.js-inspiro-starter-sites-ai-next-open' ).remove();
+						$aiInstall.prop( 'hidden', false );
+						$aiNext.prop( 'hidden', false );
+					}
 				}
 
 				// Trigger custom event, when inspiro_starter_sites import is complete.

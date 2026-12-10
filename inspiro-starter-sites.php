@@ -60,6 +60,9 @@ if ( ! defined( 'INSPIRO_STARTER_SITES_AI_ENDPOINT' ) ) {
 	define( 'INSPIRO_STARTER_SITES_AI_ENDPOINT', 'https://ai.wpzoom.com/wp-json/services/v1' );
 }
 
+// WPZOOM AI Connect installer, shared with other WPZOOM products (the newest copy on the site loads).
+require_once INSPIRO_STARTER_SITES_PATH . 'classes/class-wpzoom-ai-connect-installer.php';
+
 // Load the activator class
 require_once INSPIRO_STARTER_SITES_PATH . 'classes/class-inspiro-starter-sites-activator.php';
 
